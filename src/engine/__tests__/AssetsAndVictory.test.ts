@@ -1,71 +1,152 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { reduceGameState, DEFAULT_CONFIG } from '../GameEngine';
-import { GameState } from '../types';
+import { createInitialGameState, reduceGameState } from '../GameEngine.ts';
+import type { GameState } from '../types.ts';
 
-describe('GameEngine - Asset Trading & Victory (模块 4 & 5)', () => {
+describe('GameEngine - Asset Trading, Events & Victory', () => {
   let initialState: GameState;
 
   beforeEach(() => {
-    initialState = {
-      roomId: 'room3',
-      status: 'WAITING',
-      config: { ...DEFAULT_CONFIG, enableAssetTrade: true, enableVictoryCheck: true },
-      players: {},
-      playerOrder: [],
-      currentPlayerIndex: 0
-    };
+    initialState = createInitialGameState('room3');
   });
 
-  it('资金充足时购买资产成功，增加被动收入，扣除现金 (模块 4)', () => {
-    let state = reduceGameState(initialState, { type: 'JOIN_ROOM', payload: { playerId: 'p1', playerName: 'Alice' } });
-    state = reduceGameState(state, { type: 'ASSIGN_JOB', payload: { playerId: 'p1', jobId: 'janitor' } });
+  it('buys an asset when cash is sufficient and tracks holdings', () => {
+    let state = reduceGameState(initialState, {
+      type: 'JOIN_ROOM',
+      payload: { playerId: 'p1', playerName: 'Alice' },
+    });
+    state = reduceGameState(state, {
+      type: 'ASSIGN_JOB',
+      payload: { playerId: 'p1', jobId: 'janitor' },
+    });
     state = reduceGameState(state, { type: 'START_GAME' });
 
-    // 门卫初始现金 560
-    state = reduceGameState(state, { 
-      type: 'BUY_ASSET', 
-      payload: { playerId: 'p1', assetId: 'pizza_store', cost: 500, passiveIncome: 100 } 
+    // Janitor starts with $560 cash.
+    state = reduceGameState(state, {
+      type: 'BUY_ASSET',
+      payload: {
+        playerId: 'p1',
+        assetId: 'pizza_store',
+        nameKey: 'cards.opportunity.indexFund.title',
+        cost: 500,
+        passiveIncome: 100,
+      },
     });
 
     const player = state.players['p1'];
-    expect(player.statement?.assets.cash).toBe(60); // 560 - 500
+    expect(player.statement?.assets.cash).toBe(60);
     expect(player.statement?.income.passiveIncome).toBe(100);
+    expect(player.statement?.assets.holdings).toHaveLength(1);
+    expect(player.statement?.assets.holdings[0].id).toBe('pizza_store');
+    expect(player.statement?.assets.holdings[0].quantity).toBe(1);
   });
 
-  it('资金不足时购买资产失败，状态不变 (模块 4)', () => {
-    let state = reduceGameState(initialState, { type: 'JOIN_ROOM', payload: { playerId: 'p1', playerName: 'Alice' } });
-    state = reduceGameState(state, { type: 'ASSIGN_JOB', payload: { playerId: 'p1', jobId: 'janitor' } });
+  it('rejects asset purchases when cash is insufficient', () => {
+    let state = reduceGameState(initialState, {
+      type: 'JOIN_ROOM',
+      payload: { playerId: 'p1', playerName: 'Alice' },
+    });
+    state = reduceGameState(state, {
+      type: 'ASSIGN_JOB',
+      payload: { playerId: 'p1', jobId: 'janitor' },
+    });
     state = reduceGameState(state, { type: 'START_GAME' });
 
-    // 门卫初始现金 560，尝试买 1000 的资产
-    state = reduceGameState(state, { 
-      type: 'BUY_ASSET', 
-      payload: { playerId: 'p1', assetId: 'big_house', cost: 1000, passiveIncome: 500 } 
+    const next = reduceGameState(state, {
+      type: 'BUY_ASSET',
+      payload: {
+        playerId: 'p1',
+        assetId: 'big_house',
+        cost: 1000,
+        passiveIncome: 500,
+      },
     });
 
-    const player = state.players['p1'];
-    expect(player.statement?.assets.cash).toBe(560); // 钱没扣
-    expect(player.statement?.income.passiveIncome).toBe(0); // 没增加被动收入
+    expect(next).toBe(state);
+    expect(next.players['p1'].statement?.assets.cash).toBe(560);
+    expect(next.players['p1'].statement?.income.passiveIncome).toBe(0);
   });
 
-  it('当被动收入 >= 总支出时，游戏状态变为 FINISHED，触发财务自由 (模块 5)', () => {
-    let state = reduceGameState(initialState, { type: 'JOIN_ROOM', payload: { playerId: 'p1', playerName: 'Alice' } });
-    state = reduceGameState(state, { type: 'ASSIGN_JOB', payload: { playerId: 'p1', jobId: 'janitor' } });
+  it('holds the turn until a pending OPPORTUNITY event is resolved', () => {
+    let state = reduceGameState(initialState, {
+      type: 'JOIN_ROOM',
+      payload: { playerId: 'p1', playerName: 'Alice' },
+    });
+    state = reduceGameState(state, {
+      type: 'JOIN_ROOM',
+      payload: { playerId: 'p2', playerName: 'Bob' },
+    });
+    state = reduceGameState(state, {
+      type: 'ASSIGN_JOB',
+      payload: { playerId: 'p1', jobId: 'doctor' },
+    });
+    state = reduceGameState(state, {
+      type: 'ASSIGN_JOB',
+      payload: { playerId: 'p2', jobId: 'janitor' },
+    });
     state = reduceGameState(state, { type: 'START_GAME' });
 
-    // 门卫总支出是 900。目前没钱，我们先给他塞钱（模拟通过发工资或贷款拿到很多钱）
-    const player = state.players['p1'];
-    if (player.statement) player.statement.assets.cash = 10000;
+    // Tile 1 is OPPORTUNITY. Seed 0 selects index_fund ($800, +$90/mo).
+    state = reduceGameState(state, {
+      type: 'ROLL_DICE',
+      payload: { playerId: 'p1', diceValue: 1, eventSeed: 0 },
+    });
 
+    expect(state.pendingEvent?.type).toBe('OPPORTUNITY');
+    expect(state.currentPlayerIndex).toBe(0);
+
+    // Second roll while event is pending must be ignored.
+    const blockedRoll = reduceGameState(state, {
+      type: 'ROLL_DICE',
+      payload: { playerId: 'p1', diceValue: 2, eventSeed: 1 },
+    });
+    expect(blockedRoll).toBe(state);
+
+    // Accepting the deal buys the asset and advances the turn to Bob.
+    state = reduceGameState(state, {
+      type: 'RESOLVE_EVENT',
+      payload: { playerId: 'p1', decision: 'ACCEPT' },
+    });
+    expect(state.pendingEvent).toBeNull();
+    expect(state.currentPlayerIndex).toBe(1);
+    expect(state.players['p1'].statement?.income.passiveIncome).toBe(90);
+    expect(state.players['p1'].statement?.assets.holdings).toHaveLength(1);
+  });
+
+  it('marks the game FINISHED with winnerId when passive income reaches total expenses', () => {
+    let state = reduceGameState(initialState, {
+      type: 'JOIN_ROOM',
+      payload: { playerId: 'p1', playerName: 'Alice' },
+    });
+    state = reduceGameState(state, {
+      type: 'ASSIGN_JOB',
+      payload: { playerId: 'p1', jobId: 'janitor' },
+    });
+    state = reduceGameState(state, { type: 'START_GAME' });
+
+    // Use a legitimate loan action instead of mutating state directly.
+    state = reduceGameState(state, {
+      type: 'ADD_LIABILITY',
+      payload: {
+        playerId: 'p1',
+        liabilityType: 'bankLoan',
+        amount: 5000,
+        interest: 500,
+      },
+    });
     expect(state.status).toBe('PLAYING');
 
-    // 买一个超级资产，被动收入 1000
-    state = reduceGameState(state, { 
-      type: 'BUY_ASSET', 
-      payload: { playerId: 'p1', assetId: 'huge_business', cost: 5000, passiveIncome: 1000 } 
+    // Total expenses are now 900 + 500 = 1400. Buy an asset yielding 1500/mo.
+    state = reduceGameState(state, {
+      type: 'BUY_ASSET',
+      payload: {
+        playerId: 'p1',
+        assetId: 'huge_business',
+        cost: 5000,
+        passiveIncome: 1500,
+      },
     });
 
-    // 此时被动收入(1000) > 总支出(900)，游戏应该结束
     expect(state.status).toBe('FINISHED');
+    expect(state.winnerId).toBe('p1');
   });
 });

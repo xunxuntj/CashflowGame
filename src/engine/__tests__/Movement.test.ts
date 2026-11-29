@@ -1,65 +1,158 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { reduceGameState, DEFAULT_CONFIG, BOARD_SIZE } from '../GameEngine';
-import { GameState } from '../types';
+import {
+  BOARD_SIZE,
+  createInitialGameState,
+  reduceGameState,
+} from '../GameEngine.ts';
+import type { GameState } from '../types.ts';
 
-describe('GameEngine - Board & Movement (模块 1)', () => {
+function deepFreeze<T>(obj: T): T {
+  if (obj && typeof obj === 'object' && !Object.isFrozen(obj)) {
+    Object.freeze(obj);
+    for (const value of Object.values(obj as Record<string, unknown>)) {
+      deepFreeze(value);
+    }
+  }
+  return obj;
+}
+
+describe('GameEngine - Board & Movement', () => {
   let initialState: GameState;
 
   beforeEach(() => {
-    // 每次测试前初始化一个房间
-    initialState = {
-      roomId: 'room1',
-      status: 'WAITING',
-      config: { ...DEFAULT_CONFIG, enableMovement: true }, // 只开启移动模块
-      players: {},
-      playerOrder: [],
-      currentPlayerIndex: 0
-    };
-  });
-
-  it('应该允许玩家加入房间', () => {
-    const state = reduceGameState(initialState, { 
-      type: 'JOIN_ROOM', 
-      payload: { playerId: 'p1', playerName: 'Alice' } 
+    initialState = createInitialGameState('room1', {
+      enableMovement: true,
+      enableJobs: false,
+      enableFinance: false,
+      enableAssetTrade: false,
+      enableVictoryCheck: false,
     });
-    
-    expect(state.players['p1']).toBeDefined();
-    expect(state.players['p1'].position).toBe(0); // 初始坐标必须在 0
-    expect(state.playerOrder).toContain('p1');
   });
 
-  it('应该正确更新玩家坐标，并在超过棋盘大小时循环', () => {
-    // 模拟加入玩家并开始游戏
-    let state = reduceGameState(initialState, { type: 'JOIN_ROOM', payload: { playerId: 'p1', playerName: 'Alice' } });
+  it('allows valid players to join and rejects empty or duplicate joins', () => {
+    const withAlice = reduceGameState(deepFreeze(initialState), {
+      type: 'JOIN_ROOM',
+      payload: { playerId: 'p1', playerName: '  Alice  ' },
+    });
+
+    expect(withAlice.players['p1']).toBeDefined();
+    expect(withAlice.players['p1'].name).toBe('Alice');
+    expect(withAlice.players['p1'].position).toBe(0);
+    expect(withAlice.playerOrder).toEqual(['p1']);
+    expect(withAlice.version).toBe(1);
+
+    const blankJoin = reduceGameState(withAlice, {
+      type: 'JOIN_ROOM',
+      payload: { playerId: 'p2', playerName: '   ' },
+    });
+    expect(blankJoin).toBe(withAlice);
+
+    const duplicateJoin = reduceGameState(withAlice, {
+      type: 'JOIN_ROOM',
+      payload: { playerId: 'p1', playerName: 'Alice Clone' },
+    });
+    expect(duplicateJoin).toBe(withAlice);
+  });
+
+  it('updates player position without mutating previous state and wraps around the board', () => {
+    let state = reduceGameState(initialState, {
+      type: 'JOIN_ROOM',
+      payload: { playerId: 'p1', playerName: 'Alice' },
+    });
     state = reduceGameState(state, { type: 'START_GAME' });
 
-    // 玩家当前回合，掷骰子获得 5 点
-    state = reduceGameState(state, { type: 'ROLL_DICE', payload: { playerId: 'p1', diceValue: 5 } });
-    
+    const beforeRoll = deepFreeze(state);
+    state = reduceGameState(beforeRoll, {
+      type: 'ROLL_DICE',
+      payload: { playerId: 'p1', diceValue: 5 },
+    });
+
     expect(state.players['p1'].position).toBe(5);
+    expect(beforeRoll.players['p1'].position).toBe(0);
 
-    // 强制修改坐标到终点前，测试循环（绕过起点）
-    state.players['p1'].position = BOARD_SIZE - 2; 
-    state.currentPlayerIndex = 0; // 假装又轮到了 p1
+    // Advance cleanly to near the end of the board without mutating state directly.
+    const nearEndState: GameState = deepFreeze({
+      ...state,
+      players: {
+        ...state.players,
+        p1: { ...state.players['p1'], position: BOARD_SIZE - 2 },
+      },
+      currentPlayerIndex: 0,
+    });
 
-    state = reduceGameState(state, { type: 'ROLL_DICE', payload: { playerId: 'p1', diceValue: 3 } });
-    
-    // (BOARD_SIZE - 2 + 3) % BOARD_SIZE = 1
-    expect(state.players['p1'].position).toBe(1); 
+    const wrappedState = reduceGameState(nearEndState, {
+      type: 'ROLL_DICE',
+      payload: { playerId: 'p1', diceValue: 3 },
+    });
+
+    expect(wrappedState.players['p1'].position).toBe(1);
+    expect(wrappedState.lastDiceRoll?.passedStart).toBe(true);
   });
-  
-  it('如果不轮到该玩家，掷骰子无效', () => {
-    let state = reduceGameState(initialState, { type: 'JOIN_ROOM', payload: { playerId: 'p1', playerName: 'Alice' } });
-    state = reduceGameState(state, { type: 'JOIN_ROOM', payload: { playerId: 'p2', playerName: 'Bob' } });
+
+  it('rejects out-of-turn rolls and invalid dice values', () => {
+    let state = reduceGameState(initialState, {
+      type: 'JOIN_ROOM',
+      payload: { playerId: 'p1', playerName: 'Alice' },
+    });
+    state = reduceGameState(state, {
+      type: 'JOIN_ROOM',
+      payload: { playerId: 'p2', playerName: 'Bob' },
+    });
     state = reduceGameState(state, { type: 'START_GAME' });
 
-    // 当前应该是 p1 (index 0)，如果 p2 强行掷骰子，应该没有效果
     expect(state.currentPlayerIndex).toBe(0);
-    
-    const beforeState = JSON.stringify(state);
-    state = reduceGameState(state, { type: 'ROLL_DICE', payload: { playerId: 'p2', diceValue: 6 } });
-    
-    // 状态应完全无变化
-    expect(JSON.stringify(state)).toBe(beforeState);
+
+    expect(
+      reduceGameState(state, {
+        type: 'ROLL_DICE',
+        payload: { playerId: 'p2', diceValue: 6 },
+      }),
+    ).toBe(state);
+
+    expect(
+      reduceGameState(state, {
+        type: 'ROLL_DICE',
+        payload: { playerId: 'p1', diceValue: 0 },
+      }),
+    ).toBe(state);
+
+    expect(
+      reduceGameState(state, {
+        type: 'ROLL_DICE',
+        payload: { playerId: 'p1', diceValue: 13 },
+      }),
+    ).toBe(state);
+  });
+
+  it('pays monthly cashflow automatically when passing Start with finance enabled', () => {
+    let state = createInitialGameState('room-start-payday');
+    state = reduceGameState(state, {
+      type: 'JOIN_ROOM',
+      payload: { playerId: 'p1', playerName: 'Alice' },
+    });
+    state = reduceGameState(state, {
+      type: 'ASSIGN_JOB',
+      payload: { playerId: 'p1', jobId: 'janitor' },
+    });
+    state = reduceGameState(state, { type: 'START_GAME' });
+
+    const nearStart: GameState = {
+      ...state,
+      players: {
+        ...state.players,
+        p1: { ...state.players['p1'], position: BOARD_SIZE - 2 },
+      },
+    };
+
+    // Janitor starts with $560 cash and $700 monthly cashflow.
+    // Rolling 2 lands on tile 0 (START) and passes Start.
+    const next = reduceGameState(nearStart, {
+      type: 'ROLL_DICE',
+      payload: { playerId: 'p1', diceValue: 2, eventSeed: 1 },
+    });
+
+    expect(next.players['p1'].position).toBe(0);
+    expect(next.players['p1'].statement?.assets.cash).toBe(1260);
+    expect(next.pendingEvent).toBeNull();
   });
 });

@@ -1,16 +1,211 @@
 {
   "translation": {
-    "common": {
-      "loading": "加载中...",
-      "welcome": "欢迎来到现金流大富翁"
+    "app": {
+      "title": "现金流大富翁",
+      "subtitle": "在 24 格棋盘上练习收支平衡与资产配置。当被动收入覆盖每月总支出时，达成财务自由。",
+      "language": "语言",
+      "leaveRoom": "退出房间",
+      "localMode": "本地对局",
+      "cloudMode": "云端联机",
+      "roomLabel": "房间",
+      "turnLabel": "第 {{turn}} 回合",
+      "currentTurn": "当前行动：{{name}}",
+      "copyRoomId": "复制房间号",
+      "copied": "已复制"
+    },
+    "lobby": {
+      "tabs": {
+        "local": "本地对局",
+        "create": "创建云端房间",
+        "join": "加入房间"
+      },
+      "playerNameLabel": "你的昵称",
+      "playerNamePlaceholder": "例如：林致远",
+      "companionNameLabel": "同桌玩家昵称（可选，留空为单人练习）",
+      "companionNamePlaceholder": "例如：周明",
+      "roomNameLabel": "房间名称",
+      "roomNamePlaceholder": "例如：周末现金流局",
+      "roomIdLabel": "房间号",
+      "roomIdPlaceholder": "粘贴房主分享的 UUID",
+      "professionLabel": "选择初始职业",
+      "salaryMeta": "月薪 ${{salary}} · 支出 ${{expenses}} · 现金 ${{cash}}",
+      "startLocal": "开始本地对局",
+      "createRoom": "创建房间",
+      "joinRoom": "加入房间",
+      "cloudUnavailable": "当前环境未配置 Supabase 环境变量（VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY），可直接使用本地对局，或配置 .env.local 后开启云端联机。",
+      "waitingTitle": "等待开局",
+      "waitingHint": "把上方房间号发给朋友，等人齐后点击开始对局。",
+      "playersJoined": "已加入玩家（{{count}}）",
+      "startMatch": "开始对局"
+    },
+    "jobs": {
+      "janitor": {
+        "name": "门卫",
+        "summary": "低支出起点，更容易率先覆盖生活成本"
+      },
+      "teacher": {
+        "name": "教师",
+        "summary": "收支结构均衡，适合稳健积累资产"
+      },
+      "engineer": {
+        "name": "工程师",
+        "summary": "较高现金流，但负债与税费同步上升"
+      },
+      "doctor": {
+        "name": "医生",
+        "summary": "高薪与高固定支出并存，考验资金周转"
+      }
+    },
+    "board": {
+      "tiles": {
+        "start": "起点",
+        "opportunity": "机会",
+        "doodad": "消费",
+        "payday": "发薪日",
+        "market": "市场"
+      },
+      "rollDice": "掷骰子",
+      "rolling": "掷骰中...",
+      "waitingForPlayer": "等待 {{name}} 行动",
+      "lastRoll": "{{name}} 掷出 {{value}} 点",
+      "passedStartNote": "经过起点，已结算一次月现金流",
+      "recentActivity": "近期记录",
+      "noActivity": "对局开始后，这里会记录每一步现金流变动。"
     },
     "finance": {
+      "title": "财务报表",
+      "freedomGoal": "财务自由进度",
+      "freedomRatio": "被动收入 ${{passive}} / 总支出 ${{expenses}}",
+      "cash": "可用现金",
+      "monthlyCashflow": "月现金流",
       "income": "收入",
+      "salary": "工资收入",
+      "passiveIncome": "被动收入",
+      "totalIncome": "总收入",
       "expenses": "支出",
-      "cashflow": "月现金流",
-      "assets": "资产",
-      "liabilities": "负债",
-      "cash": "现金"
+      "taxes": "税费",
+      "housing": "房贷月供",
+      "loans": "学贷与车贷",
+      "creditCard": "信用卡还款",
+      "otherExpenses": "其他支出与利息",
+      "totalExpenses": "总支出",
+      "assets": "已持有资产",
+      "noAssets": "暂未购入资产。停在「机会」格时可配置产生现金流的资产。",
+      "holdingMeta": "+${{income}}/月 · {{qty}} 份",
+      "liabilities": "负债管理",
+      "totalLiabilities": "总负债",
+      "bankLoan": "银行贷款",
+      "borrowBank": "借入 $1,000（+$100/月息）",
+      "repayBank": "偿还 $1,000"
+    },
+    "modal": {
+      "opportunityTag": "投资机会",
+      "doodadTag": "计划外支出",
+      "paydayTag": "发薪日",
+      "marketTag": "市场机会",
+      "cost": "所需资金",
+      "monthlyPassive": "新增月被动收入",
+      "roi": "月回报率",
+      "bonus": "额外现金",
+      "paydayAmount": "本次结算现金流",
+      "insufficientCash": "当前现金不足（差 ${{deficit}}）。可先在右侧借入银行贷款，或跳过此次机会。",
+      "doodadLoanHint": "现金不足时，系统会自动按 $1,000 整数倍借入银行贷款（10% 月息）补足。",
+      "buyAsset": "买入资产",
+      "skip": "跳过这次",
+      "payExpense": "支付费用",
+      "collectPayday": "收下工资",
+      "collectBonus": "收入囊中",
+      "victoryTitle": "达成财务自由",
+      "victoryBody": "{{name}} 的被动收入已覆盖每月总支出，跳出老鼠赛跑。",
+      "playAgain": "返回大厅"
+    },
+    "cards": {
+      "payday": {
+        "title": "发薪日结算",
+        "description": "本周期工资与被动收入扣除固定支出后，净现金流汇入账户。"
+      },
+      "opportunity": {
+        "indexFund": {
+          "title": "宽基指数基金分红份额",
+          "description": "低门槛现金流资产，适合在起步阶段建立第一笔被动收入。"
+        },
+        "vendingRoute": {
+          "title": "写字楼自动售货机点位",
+          "description": "买断 2 台设备与点位分成，每月提供稳定现金流。"
+        },
+        "studioRental": {
+          "title": "地铁口单间公寓首付",
+          "description": "租售比健康，租金扣除月供后仍有正向净现金流。"
+        },
+        "laundromatShare": {
+          "title": "社区自助洗衣店合伙份额",
+          "description": "高频刚需现金流生意，运营成本可控。"
+        },
+        "duplex": {
+          "title": "双拼住宅首付机会",
+          "description": "资金门槛较高，但能显著拉近与财务自由的距离。"
+        },
+        "saasProduct": {
+          "title": "轻量订阅工具项目分成",
+          "description": "数字资产边际成本低，月订阅费稳定回流。"
+        }
+      },
+      "doodad": {
+        "espresso": {
+          "title": "家用半自动咖啡机",
+          "description": "一次冲动消费，不会带来现金流，但会立刻减少现金。"
+        },
+        "resort": {
+          "title": "临时周末度假预订",
+          "description": "放松很舒服，记得留足应急现金应对这类突发开销。"
+        },
+        "carRepair": {
+          "title": "车辆计划外维修",
+          "description": "自用车辆的隐性持有成本，需要用现金直接支付。"
+        },
+        "phone": {
+          "title": "新款旗舰手机换新",
+          "description": "典型的消费品升级，会直接占用投资本金。"
+        }
+      },
+      "market": {
+        "dividend": {
+          "title": "季度特别分红",
+          "description": "市场情绪向好，你获得了一笔一次性现金分红。"
+        },
+        "taxRefund": {
+          "title": "年度退税到账",
+          "description": "合规抵扣带来额外现金流，可用于还债或投资。"
+        },
+        "consulting": {
+          "title": "周末专业咨询收入",
+          "description": "利用业余专长完成一次短期项目，补充流动资金。"
+        }
+      }
+    },
+    "logs": {
+      "joined": "{{name}} 加入了房间",
+      "gameStarted": "对局开始",
+      "rolled": "{{name}} 掷出 {{dice}} 点，停在 {{tile}} 号格",
+      "passedStartPayday": "{{name}} 经过起点，结算现金流 ${{amount}}",
+      "payday": "{{name}} 结算发薪日，现金流 ${{amount}}",
+      "marketBonus": "{{name}} 获得市场现金 ${{amount}}",
+      "doodadPaid": "{{name}} 支付消费支出 ${{amount}}",
+      "autoLoan": "{{name}} 现金不足，自动借入银行贷款 ${{amount}}（月息 ${{interest}}）",
+      "loanTaken": "{{name}} 借入银行贷款 ${{amount}}（月息 ${{interest}}）",
+      "debtPaid": "{{name}} 偿还负债 ${{amount}}",
+      "assetBought": "{{name}} 以 ${{cost}} 购入资产，被动收入 +${{income}}/月",
+      "opportunitySkipped": "{{name}} 跳过了本次机会",
+      "victory": "{{name}} 达成财务自由，赢得对局"
+    },
+    "errors": {
+      "supabaseNotConfigured": "尚未配置 Supabase 云端环境变量。",
+      "roomCreateFailed": "创建云端房间失败，请检查网络与数据库配置。",
+      "roomJoinFailed": "加入房间失败，请确认房间号是否正确。",
+      "roomIdRequired": "请输入有效的房间号。",
+      "roomNotFound": "未找到对应房间，请核对房间号。",
+      "actionFailed": "动作同步失败，请稍后重试。",
+      "nameRequired": "请先输入玩家昵称。"
     }
   }
 }
