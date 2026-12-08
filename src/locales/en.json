@@ -1,16 +1,211 @@
 {
   "translation": {
-    "common": {
-      "loading": "Loading...",
-      "welcome": "Welcome to Cashflow Monopoly"
+    "app": {
+      "title": "Cashflow Tabletop",
+      "subtitle": "Practice cashflow management on a 24-tile board. Win when passive income covers monthly expenses.",
+      "language": "Language",
+      "leaveRoom": "Leave room",
+      "localMode": "Local match",
+      "cloudMode": "Cloud match",
+      "roomLabel": "Room",
+      "turnLabel": "Turn {{turn}}",
+      "currentTurn": "Active turn: {{name}}",
+      "copyRoomId": "Copy ID",
+      "copied": "Copied"
+    },
+    "lobby": {
+      "tabs": {
+        "local": "Local match",
+        "create": "Create cloud room",
+        "join": "Join room"
+      },
+      "playerNameLabel": "Your display name",
+      "playerNamePlaceholder": "e.g. Alex Chen",
+      "companionNameLabel": "Second player name (optional for hot-seat)",
+      "companionNamePlaceholder": "e.g. Sam Rivera",
+      "roomNameLabel": "Room name",
+      "roomNamePlaceholder": "e.g. Friday Cashflow",
+      "roomIdLabel": "Room ID",
+      "roomIdPlaceholder": "Paste the room UUID",
+      "professionLabel": "Choose a starting profession",
+      "salaryMeta": "Salary ${{salary}} · Expenses ${{expenses}} · Cash ${{cash}}",
+      "startLocal": "Start local match",
+      "createRoom": "Create room",
+      "joinRoom": "Join room",
+      "cloudUnavailable": "Supabase environment variables (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY) are not configured. Play locally now or add .env.local for cloud multiplayer.",
+      "waitingTitle": "Waiting to start",
+      "waitingHint": "Share the room ID above with friends, then start the match when everyone is ready.",
+      "playersJoined": "Players joined ({{count}})",
+      "startMatch": "Start match"
+    },
+    "jobs": {
+      "janitor": {
+        "name": "Janitor",
+        "summary": "Low monthly expenses make the freedom target faster to reach"
+      },
+      "teacher": {
+        "name": "Teacher",
+        "summary": "Balanced income and expenses for steady asset building"
+      },
+      "engineer": {
+        "name": "Engineer",
+        "summary": "Higher cashflow paired with larger fixed obligations"
+      },
+      "doctor": {
+        "name": "Doctor",
+        "summary": "High salary and heavy liabilities that test liquidity"
+      }
+    },
+    "board": {
+      "tiles": {
+        "start": "Start",
+        "opportunity": "Deal",
+        "doodad": "Expense",
+        "payday": "Payday",
+        "market": "Market"
+      },
+      "rollDice": "Roll dice",
+      "rolling": "Rolling...",
+      "waitingForPlayer": "Waiting for {{name}}",
+      "lastRoll": "{{name}} rolled {{value}}",
+      "passedStartNote": "Passed Start and collected monthly cashflow",
+      "recentActivity": "Activity log",
+      "noActivity": "Cashflow changes will appear here as turns progress."
     },
     "finance": {
+      "title": "Financial statement",
+      "freedomGoal": "Financial freedom progress",
+      "freedomRatio": "Passive ${{passive}} / Expenses ${{expenses}}",
+      "cash": "Cash on hand",
+      "monthlyCashflow": "Monthly cashflow",
       "income": "Income",
+      "salary": "Salary",
+      "passiveIncome": "Passive income",
+      "totalIncome": "Total income",
       "expenses": "Expenses",
-      "cashflow": "Cashflow",
-      "assets": "Assets",
+      "taxes": "Taxes",
+      "housing": "Home mortgage",
+      "loans": "School & car loans",
+      "creditCard": "Credit cards",
+      "otherExpenses": "Other & loan interest",
+      "totalExpenses": "Total expenses",
+      "assets": "Owned assets",
+      "noAssets": "No assets yet. Land on a Deal tile to acquire cash-flowing assets.",
+      "holdingMeta": "+${{income}}/mo · ×{{qty}}",
       "liabilities": "Liabilities",
-      "cash": "Cash"
+      "totalLiabilities": "Total debt",
+      "bankLoan": "Bank loan",
+      "borrowBank": "Borrow $1,000 (+$100/mo)",
+      "repayBank": "Repay $1,000"
+    },
+    "modal": {
+      "opportunityTag": "Investment deal",
+      "doodadTag": "Unplanned expense",
+      "paydayTag": "Payday",
+      "marketTag": "Market windfall",
+      "cost": "Purchase price",
+      "monthlyPassive": "Monthly passive income",
+      "roi": "Monthly yield",
+      "bonus": "Cash bonus",
+      "paydayAmount": "Net monthly cashflow",
+      "insufficientCash": "Not enough cash (${{deficit}} short). Borrow from the bank on the right or skip this deal.",
+      "doodadLoanHint": "If cash is short, a bank loan in $1,000 increments (10% monthly interest) is issued automatically.",
+      "buyAsset": "Buy asset",
+      "skip": "Skip",
+      "payExpense": "Pay expense",
+      "collectPayday": "Collect payday",
+      "collectBonus": "Collect bonus",
+      "victoryTitle": "Financial freedom reached",
+      "victoryBody": "{{name}}'s passive income now covers total monthly expenses.",
+      "playAgain": "Back to lobby"
+    },
+    "cards": {
+      "payday": {
+        "title": "Monthly payday",
+        "description": "Salary plus passive income minus monthly expenses is added to your cash balance."
+      },
+      "opportunity": {
+        "indexFund": {
+          "title": "Broad index fund dividend shares",
+          "description": "Accessible starter asset for building your first stream of passive income."
+        },
+        "vendingRoute": {
+          "title": "Office vending machine route",
+          "description": "Two installed machines generating steady monthly net profit."
+        },
+        "studioRental": {
+          "title": "Transit-side studio down payment",
+          "description": "Positive cashflow rental after covering mortgage and upkeep."
+        },
+        "laundromatShare": {
+          "title": "Neighborhood laundromat stake",
+          "description": "Predictable everyday cash business with manageable operating costs."
+        },
+        "duplex": {
+          "title": "Duplex property down payment",
+          "description": "Higher upfront cost that accelerates progress toward financial freedom."
+        },
+        "saasProduct": {
+          "title": "Micro-SaaS revenue share",
+          "description": "Recurring software subscriptions with low marginal expenses."
+        }
+      },
+      "doodad": {
+        "espresso": {
+          "title": "Countertop espresso machine",
+          "description": "A discretionary purchase that reduces cash without adding income."
+        },
+        "resort": {
+          "title": "Last-minute weekend getaway",
+          "description": "Fun in the moment, and a reminder to keep a cash buffer."
+        },
+        "carRepair": {
+          "title": "Unexpected car repair",
+          "description": "Hidden maintenance cost of personal vehicles, payable immediately."
+        },
+        "phone": {
+          "title": "Flagship phone upgrade",
+          "description": "Consumer upgrade that pulls capital away from income-producing assets."
+        }
+      },
+      "market": {
+        "dividend": {
+          "title": "Special quarterly dividend",
+          "description": "Stronger market conditions pay out a one-time cash bonus."
+        },
+        "taxRefund": {
+          "title": "Annual tax refund",
+          "description": "Extra liquidity you can put toward debt payoff or your next deal."
+        },
+        "consulting": {
+          "title": "Weekend consulting project",
+          "description": "A short specialist engagement adds to your cash reserves."
+        }
+      }
+    },
+    "logs": {
+      "joined": "{{name}} joined the room",
+      "gameStarted": "Match started",
+      "rolled": "{{name}} rolled {{dice}} and landed on tile {{tile}}",
+      "passedStartPayday": "{{name}} passed Start and collected ${{amount}}",
+      "payday": "{{name}} collected payday (${{amount}})",
+      "marketBonus": "{{name}} received ${{amount}} from the market",
+      "doodadPaid": "{{name}} paid ${{amount}} for an expense",
+      "autoLoan": "{{name}} took an automatic ${{amount}} bank loan (+${{interest}}/mo)",
+      "loanTaken": "{{name}} borrowed ${{amount}} (+${{interest}}/mo)",
+      "debtPaid": "{{name}} repaid ${{amount}} in debt",
+      "assetBought": "{{name}} bought an asset for ${{cost}} (+${{income}}/mo)",
+      "opportunitySkipped": "{{name}} skipped the deal",
+      "victory": "{{name}} reached financial freedom and won"
+    },
+    "errors": {
+      "supabaseNotConfigured": "Supabase cloud environment variables are not configured.",
+      "roomCreateFailed": "Could not create a cloud room. Check your connection and Supabase setup.",
+      "roomJoinFailed": "Could not join the room. Verify the room ID and try again.",
+      "roomIdRequired": "Enter a valid room ID.",
+      "roomNotFound": "Room not found. Double-check the room ID.",
+      "actionFailed": "Action failed to sync. Please try again.",
+      "nameRequired": "Enter a display name to continue."
     }
   }
 }
